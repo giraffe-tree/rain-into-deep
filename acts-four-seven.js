@@ -258,9 +258,11 @@
         <div class="resting-sub" aria-hidden="true"><span></span></div>
         <div class="final-copy"><p>那艘潜水艇从未离开。</p><small>它只是从深海，驶入了记忆的暗流。</small><strong>回到深海</strong><b>END</b></div>
         <button class="plankton-control" type="button" aria-label="移动指针或按方向键，轻轻惊动发光浮游生物"></button>
+        <button class="final-return" type="button" aria-label="返回故事开头"><span aria-hidden="true">↺</span> 返回开头</button>
         ${this.chrome("第七幕", "永恒的夜。", "这里不再有任务。", "移动光标，听海水慢慢安静下来")}`;
       const canvas = this.root.querySelector("canvas"), ctx = canvas.getContext("2d");
       const control = this.root.querySelector(".plankton-control");
+      const returnButton = this.root.querySelector(".final-return");
       const particles = Array.from({ length: reduceMotion ? 28 : 72 }, (_, i) => ({ x: (i * 73 % 101) / 100, y: (i * 47 % 97) / 100, vx: 0, vy: 0, r: 0.7 + i % 4 * .35 }));
       const pointer = { x: -.5, y: -.5 };
       const resize = () => { const r = this.root.getBoundingClientRect(), d = Math.min(2, global.devicePixelRatio || 1); canvas.width = r.width * d; canvas.height = r.height * d; canvas.style.width = `${r.width}px`; canvas.style.height = `${r.height}px`; ctx.setTransform(d, 0, 0, d, 0, 0); };
@@ -278,6 +280,9 @@
         });
         if (!reduceMotion) this.frame = requestAnimationFrame(draw);
       };
+      this.listen(returnButton, "click", () => {
+        global.location.replace(`${global.location.pathname}${global.location.search}`);
+      });
       draw(); control.focus({ preventScroll: true });
       this.emit("one-day:act-complete", { final: true });
       this.emit("one-day:deep-complete", { final: true });

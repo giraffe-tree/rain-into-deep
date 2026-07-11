@@ -828,11 +828,12 @@ noscript { position: fixed; z-index: 100; inset: auto 20px 20px; padding: 12px 1
 .door-character {
   position: absolute;
   z-index: 8;
-  left: 62%;
+  left: 60.5%;
   bottom: 39.5%;
   width: 8.5%;
   height: 20.5%;
   translate: -50% 0;
+  transform-origin: 50% 100%;
   pointer-events: none;
   transition:
     left 1.8s cubic-bezier(.22,.61,.36,1),
@@ -884,7 +885,7 @@ noscript { position: fixed; z-index: 100; inset: auto 20px 20px; padding: 12px 1
   left: 53.5%;
   bottom: 11.8%;
   translate: -50% 0;
-  scale: 1;
+  scale: 1.55;
 }
 
 .umbrella-pickup {
@@ -993,7 +994,7 @@ noscript { position: fixed; z-index: 100; inset: auto 20px 20px; padding: 12px 1
 
 @media (max-width: 700px) {
   .game-stage[data-act="2"] .story-line { bottom: 14%; width: 70%; }
-  .door-character { left: 62%; bottom: 39.5%; width: 10%; height: 20.5%; }
+  .door-character { left: 60.5%; bottom: 39.5%; width: 10%; height: 20.5%; }
   .umbrella-pickup { right: 14px; bottom: 14px; width: clamp(190px, 46vw, 235px); padding: 7px; }
   .umbrella-pickup .umbrella-interaction { grid-template-columns: 1fr 54px; min-height: 62px; padding-left: 11px; }
   .umbrella-pickup .umbrella-halo,
