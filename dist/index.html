@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0c121a" />
-    <meta name="description" content="《One Day》雨日互动游戏：叫醒主角，然后在门口长按撑开雨伞。" />
-    <title>One Day · 雨日两幕</title>
+    <meta name="description" content="《One Day》雨日互动游戏：叫醒主角、撑开雨伞，再把简历投进邮箱。" />
+    <title>One Day · 雨日三幕</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -20,6 +20,11 @@
           class="scene-layer scene-background scene-background--courtyard"
           src="./assets/rain-campus.png"
           alt="雨中的校园庭院和教学楼门口"
+        />
+        <img
+          class="scene-layer scene-background scene-background--bedroom"
+          src="./assets/act-three/bedroom-laptop.png"
+          alt="夜晚的房间里，蓝色短发的主角背对玩家坐在桌前使用电脑"
         />
         <div class="scene-grade" aria-hidden="true"></div>
         <div class="window-rain" aria-hidden="true"></div>
@@ -37,21 +42,67 @@
 
         <div class="act-two-scene" id="actTwoScene" aria-hidden="true">
           <span class="doorway-light" aria-hidden="true"></span>
+          <div class="door-character" id="doorCharacter" role="img" aria-label="蓝色短发、戴着耳机的主角站在教学楼门口">
+            <span class="character-shadow" aria-hidden="true"></span>
+            <img class="character-sprite character-sprite--idle" src="./assets/act-two/protagonist-front.png" alt="" draggable="false" />
+            <img class="character-sprite character-sprite--umbrella" src="./assets/act-two/protagonist-umbrella-open-v2.png" alt="" draggable="false" />
+          </div>
+          <span class="umbrella-splash" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+
+          <aside class="umbrella-pickup" aria-labelledby="umbrellaControlTitle">
+            <p class="item-kicker">PLAYER ITEM / 01</p>
+            <button
+              class="umbrella-interaction"
+              id="umbrellaInteraction"
+              type="button"
+              tabindex="-1"
+              aria-pressed="false"
+              aria-keyshortcuts="Space Enter"
+              aria-label="长按右下角的雨伞道具，为主角撑开雨伞"
+              aria-describedby="umbrellaControlHint"
+            >
+              <span class="umbrella-pickup__copy">
+                <b id="umbrellaControlTitle">把伞递给她</b>
+                <small id="umbrellaControlHint">长按雨伞，不要松开</small>
+              </span>
+              <span class="umbrella-halo" aria-hidden="true"></span>
+              <img class="umbrella-item-sprite" src="./assets/act-two/umbrella-item-closed-v2.png" alt="" draggable="false" />
+              <span class="hold-meter" aria-hidden="true"><i></i><b>HOLD</b></span>
+            </button>
+          </aside>
+        </div>
+
+        <div class="act-three-scene" id="actThreeScene" aria-hidden="true">
+          <div class="mailbox-prompt" id="mailboxPrompt" aria-hidden="true">
+            <span class="mailbox-prompt__orbit"></span>
+            <div class="mailbox-window">
+              <div class="mailbox-window__bar"><span>MAIL</span><i></i></div>
+              <div class="mail-slot" id="mailSlot"><span>邮箱</span></div>
+              <div class="mailbox-empty">
+                <span class="mailbox-envelope"></span>
+                <b>等待附件</b>
+              </div>
+            </div>
+          </div>
+
           <button
-            class="umbrella-interaction"
-            id="umbrellaInteraction"
+            class="resume-card"
+            id="resumeCard"
             type="button"
             tabindex="-1"
-            aria-label="长按撑开主角手边的雨伞"
+            aria-keyshortcuts="Enter Space"
+            aria-label="个人简历。拖动纸张上沿到电脑旁的邮箱投递口；按回车键可以直接投递"
             aria-describedby="interactionHint"
           >
-            <span class="umbrella-halo" aria-hidden="true"></span>
-            <img class="umbrella-sprite umbrella-sprite--open" src="./assets/act-two/umbrella-open.png" alt="" draggable="false" />
-            <img class="character-sprite" src="./assets/act-two/protagonist-front.png" alt="蓝色短发、戴着耳机的主角站在教学楼门口" draggable="false" />
-            <img class="umbrella-sprite umbrella-sprite--closed" src="./assets/act-two/umbrella-closed.jpg" alt="" draggable="false" />
-            <span class="hold-meter" aria-hidden="true"><i></i><b>按住</b></span>
+            <span class="resume-card__kicker">APPLICATION</span>
+            <strong>个人简历</strong>
+            <span class="resume-card__portrait" aria-hidden="true"></span>
+            <span class="resume-card__lines" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="resume-card__handle">拖动</span>
           </button>
-          <span class="umbrella-splash" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+
+          <div class="sent-stamp" id="sentStamp" aria-hidden="true">已 投 递</div>
+          <div class="delivery-spark" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
 
         <header class="act-header">
