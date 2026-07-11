@@ -67,7 +67,7 @@
 
     chrome(kicker, title, story, hint) {
       return `
-        <header class="deep-acts__header"><p>ONE DAY</p><span>${kicker}</span><h2>${title}</h2></header>
+        <header class="deep-acts__header"><p>回到深海</p><span>${kicker}</span><h2>${title}</h2></header>
         <div class="deep-acts__copy"><p>${story}</p><small><i>＋</i>${hint}</small></div>
         <p class="deep-acts__folio" aria-hidden="true">ACT 0${this.act} / NIGHT SUBMARINE</p>
         <div class="deep-acts__grain" aria-hidden="true"></div>`;
@@ -256,7 +256,7 @@
       this.root.innerHTML = `
         <canvas class="plankton" aria-hidden="true"></canvas>
         <div class="resting-sub" aria-hidden="true"><span></span></div>
-        <div class="final-copy"><p>那艘潜水艇从未离开。</p><small>它只是从深海，驶入了记忆的暗流。</small><strong>ONE DAY</strong><b>END</b></div>
+        <div class="final-copy"><p>那艘潜水艇从未离开。</p><small>它只是从深海，驶入了记忆的暗流。</small><strong>回到深海</strong><b>END</b></div>
         <button class="plankton-control" type="button" aria-label="移动指针或按方向键，轻轻惊动发光浮游生物"></button>
         ${this.chrome("第七幕", "永恒的夜。", "这里不再有任务。", "移动光标，听海水慢慢安静下来")}`;
       const canvas = this.root.querySelector("canvas"), ctx = canvas.getContext("2d");

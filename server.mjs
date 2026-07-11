@@ -32,5 +32,5 @@ createServer((request, response) => {
   });
   createReadStream(filePath).pipe(response);
 }).listen(port, "0.0.0.0", () => {
-  console.log(`One Day is running at http://localhost:${port}`);
+  console.log(`回到深海 is running at http://localhost:${port}`);
 });
