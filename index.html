@@ -4,9 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0c121a" />
-    <meta name="description" content="《One Day》雨日互动游戏：叫醒主角、撑开雨伞，再把简历投进邮箱。" />
-    <title>One Day · 雨日三幕</title>
+    <meta name="description" content="《One Day》七幕互动叙事：从雨夜、求职与等待，驶入夜晚的潜水艇。" />
+    <title>One Day · 夜晚的潜水艇</title>
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./acts-four-seven.css" />
   </head>
   <body>
     <main class="game-shell" aria-label="One Day 雨日互动游戏">
@@ -103,6 +104,26 @@
 
           <div class="sent-stamp" id="sentStamp" aria-hidden="true">已 投 递</div>
           <div class="delivery-spark" aria-hidden="true"><i></i><i></i><i></i></div>
+
+          <button
+            class="night-clock"
+            id="nightClock"
+            type="button"
+            tabindex="-1"
+            disabled
+            aria-keyshortcuts="Space Enter ArrowRight ArrowUp"
+            aria-label="长按墙上的时钟，让时间加速到凌晨两点四十七分"
+            aria-describedby="interactionHint"
+          >
+            <span class="night-clock__face" aria-hidden="true">
+              <i class="night-clock__hand night-clock__hand--hour"></i>
+              <i class="night-clock__hand night-clock__hand--minute"></i>
+              <i class="night-clock__pin"></i>
+            </span>
+            <span class="night-clock__readout" id="nightClockReadout">21:40</span>
+            <span class="night-clock__hold" aria-hidden="true">HOLD</span>
+          </button>
+          <div class="sleep-vignette" aria-hidden="true"></div>
         </div>
 
         <header class="act-header">
@@ -137,6 +158,8 @@
     </main>
 
     <noscript>此游戏需要启用 JavaScript。</noscript>
+    <script src="./audio.js" defer></script>
+    <script src="./acts-four-seven.js" defer></script>
     <script src="./app.js" defer></script>
   </body>
 </html>

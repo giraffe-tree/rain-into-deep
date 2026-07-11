@@ -12,10 +12,17 @@ await Promise.all([
   cp(resolve(root, "index.html"), resolve(dist, "index.html")),
   cp(resolve(root, "styles.css"), resolve(dist, "styles.css")),
   cp(resolve(root, "app.js"), resolve(dist, "app.js")),
+  cp(resolve(root, "audio.js"), resolve(dist, "audio.js")),
+  cp(resolve(root, "acts-four-seven.css"), resolve(dist, "acts-four-seven.css")),
+  cp(resolve(root, "acts-four-seven.js"), resolve(dist, "acts-four-seven.js")),
   cp(resolve(root, "assets", "rain-campus.png"), resolve(dist, "assets", "rain-campus.png")),
   cp(resolve(root, "assets", "act-one"), resolve(dist, "assets", "act-one"), { recursive: true }),
   cp(resolve(root, "assets", "act-two"), resolve(dist, "assets", "act-two"), { recursive: true }),
   cp(resolve(root, "assets", "act-three"), resolve(dist, "assets", "act-three"), { recursive: true }),
+  cp(resolve(root, "assets", "act-four"), resolve(dist, "assets", "act-four"), { recursive: true }),
+  cp(resolve(root, "assets", "act-five"), resolve(dist, "assets", "act-five"), { recursive: true }),
+  cp(resolve(root, "assets", "act-six"), resolve(dist, "assets", "act-six"), { recursive: true }),
+  cp(resolve(root, "assets", "act-seven"), resolve(dist, "assets", "act-seven"), { recursive: true }),
   cp(resolve(root, "worker.js"), resolve(dist, "server", "index.js")),
 ]);
 
