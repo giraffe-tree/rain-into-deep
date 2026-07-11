@@ -1,339 +1,283 @@
-const canvas = document.querySelector("#rainCanvas");
-const ctx = canvas.getContext("2d", { alpha: true, desynchronized: true });
-const scene = document.querySelector("#scene");
-const lightningLayer = document.querySelector("#lightning");
-const fpsOutput = document.querySelector("#fpsOutput");
-const intensityRange = document.querySelector("#intensityRange");
-const windRange = document.querySelector("#windRange");
-const intensityOutput = document.querySelector("#intensityOutput");
-const windOutput = document.querySelector("#windOutput");
-const precipitationValue = document.querySelector("#precipitationValue");
-const windValue = document.querySelector("#windValue");
-const soundButton = document.querySelector("#soundButton");
-const lightningButton = document.querySelector("#lightningButton");
-const pauseButton = document.querySelector("#pauseButton");
-const collapseButton = document.querySelector("#collapseButton");
-const controls = document.querySelector(".controls");
-const presetButtons = [...document.querySelectorAll("[data-preset]")];
-const techButton = document.querySelector("#techButton");
-const techDialog = document.querySelector("#techDialog");
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const stage = document.querySelector("#gameStage");
+const protagonist = document.querySelector("#protagonist");
+const actTwoScene = document.querySelector("#actTwoScene");
+const umbrellaInteraction = document.querySelector("#umbrellaInteraction");
+const storyLine = document.querySelector("#storyLine");
+const interactionHint = document.querySelector("#interactionHint");
+const interactionTrack = document.querySelector("#interactionTrack");
+const progressFill = document.querySelector("#progressFill");
+const actNumber = document.querySelector("#actNumber");
+const actTitle = document.querySelector("#actTitle");
+const actFolio = document.querySelector("#actFolio");
+const nextActButton = document.querySelector("#nextActButton");
+const backButton = document.querySelector("#backButton");
+const resetButton = document.querySelector("#resetButton");
 
 const state = {
-  intensity: 58,
-  wind: -12,
-  paused: false,
-  lightning: true,
-  quality: 1,
+  act: 1,
+  wake: 0,
+  wakeComplete: false,
+  lastActionAt: 0,
+  decayDelay: 900,
+  holding: false,
+  holdStartedAt: 0,
+  holdProgress: 0,
+  holdDuration: 1450,
+  holdFrame: 0,
+  umbrellaOpen: false,
 };
 
-const presets = {
-  drizzle: { intensity: 24, wind: -4 },
-  steady: { intensity: 58, wind: -12 },
-  storm: { intensity: 92, wind: 28 },
-};
+const actOneLines = [
+  { at: 0, text: "放学后的教室，只剩雨声。", hint: "点击她，试着摇醒她" },
+  { at: 18, text: "她的肩膀轻轻颤了一下。", hint: "再试一次" },
+  { at: 42, text: "耳机里，似乎还放着什么。", hint: "保持节奏" },
+  { at: 68, text: "她听见了吗？", hint: "就快醒了" },
+  { at: 100, text: "……雨还没停。", hint: "去门口拿伞" },
+];
 
-class RainAudio {
-  constructor() {
-    this.context = null;
-    this.gain = null;
-    this.source = null;
-    this.enabled = false;
-  }
+let shownLine = actOneLines[0];
 
-  async setEnabled(enabled) {
-    if (enabled && !this.context) this.create();
-    if (!this.context) return;
-    await this.context.resume();
-    const now = this.context.currentTime;
-    this.gain.gain.cancelScheduledValues(now);
-    this.gain.gain.setValueAtTime(this.gain.gain.value, now);
-    this.gain.gain.linearRampToValueAtTime(enabled ? this.volumeForRain() : 0, now + .35);
-    this.enabled = enabled;
-  }
+function setStory(text, hint) {
+  storyLine.classList.add("is-changing");
+  window.setTimeout(() => {
+    storyLine.querySelector("p").textContent = text;
+    interactionHint.textContent = hint;
+    storyLine.classList.remove("is-changing");
+  }, 150);
+}
 
-  create() {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return;
-    this.context = new AudioContext();
-    const seconds = 2;
-    const buffer = this.context.createBuffer(2, this.context.sampleRate * seconds, this.context.sampleRate);
-    for (let channel = 0; channel < 2; channel += 1) {
-      const data = buffer.getChannelData(channel);
-      let last = 0;
-      for (let i = 0; i < data.length; i += 1) {
-        const white = Math.random() * 2 - 1;
-        last = last * .985 + white * .15;
-        data[i] = last * .52 + white * .06;
-      }
-    }
-    this.source = this.context.createBufferSource();
-    this.source.buffer = buffer;
-    this.source.loop = true;
-    const highpass = this.context.createBiquadFilter();
-    highpass.type = "highpass";
-    highpass.frequency.value = 480;
-    const lowpass = this.context.createBiquadFilter();
-    lowpass.type = "lowpass";
-    lowpass.frequency.value = 5200;
-    this.gain = this.context.createGain();
-    this.gain.gain.value = 0;
-    this.source.connect(highpass).connect(lowpass).connect(this.gain).connect(this.context.destination);
-    this.source.start();
-  }
+function updateProgress(value, label) {
+  const progress = Math.max(0, Math.min(100, value));
+  progressFill.style.width = `${progress}%`;
+  interactionTrack.setAttribute("aria-valuenow", String(Math.round(progress)));
+  if (label) interactionTrack.setAttribute("aria-label", label);
+}
 
-  volumeForRain() {
-    return .035 + state.intensity * .00115;
-  }
+function lineForWake() {
+  return [...actOneLines].reverse().find((line) => state.wake >= line.at) || actOneLines[0];
+}
 
-  updateVolume() {
-    if (!this.enabled || !this.context) return;
-    this.gain.gain.setTargetAtTime(this.volumeForRain(), this.context.currentTime, .12);
+function changeActOneLine(nextLine) {
+  if (nextLine === shownLine) return;
+  shownLine = nextLine;
+  setStory(nextLine.text, nextLine.hint);
+}
+
+function renderActOne() {
+  updateProgress(state.wake, "唤醒进度");
+  protagonist.setAttribute("aria-label", state.wakeComplete ? "主角已经醒来" : `点击摇醒主角，当前进度 ${Math.round(state.wake)}%`);
+  changeActOneLine(lineForWake());
+
+  if (state.wakeComplete) {
+    protagonist.classList.add("is-complete");
+    nextActButton.hidden = false;
+    resetButton.hidden = false;
   }
 }
 
-class RainEngine {
-  constructor() {
-    this.width = 0;
-    this.height = 0;
-    this.dpr = 1;
-    this.drops = [];
-    this.ripples = [];
-    this.lastTime = performance.now();
-    this.frameSamples = [];
-    this.lastFpsUpdate = this.lastTime;
-    this.lastLightning = this.lastTime;
-    this.resizeObserver = new ResizeObserver(() => this.resize());
-    this.resizeObserver.observe(scene);
-    this.resize();
-    this.syncParticlePool();
-    requestAnimationFrame((time) => this.frame(time));
+function shakeAwake() {
+  if (state.act !== 1 || state.wakeComplete) return;
+
+  state.wake = Math.min(100, state.wake + 18);
+  state.lastActionAt = performance.now();
+  protagonist.classList.remove("is-shaking");
+  void protagonist.offsetWidth;
+  protagonist.classList.add("is-shaking");
+
+  if (state.wake >= 100) {
+    state.wake = 100;
+    state.wakeComplete = true;
   }
 
-  resize() {
-    const rect = scene.getBoundingClientRect();
-    this.width = Math.max(1, rect.width);
-    this.height = Math.max(1, rect.height);
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(this.width * this.dpr);
-    canvas.height = Math.round(this.height * this.dpr);
-    canvas.style.width = `${this.width}px`;
-    canvas.style.height = `${this.height}px`;
-    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    this.syncParticlePool();
-  }
-
-  targetCount() {
-    const areaScale = Math.min(1.4, Math.max(.65, (this.width * this.height) / 1100000));
-    const motionScale = reducedMotion.matches ? .35 : 1;
-    return Math.round((70 + state.intensity * 4.8) * areaScale * state.quality * motionScale);
-  }
-
-  syncParticlePool() {
-    const target = this.targetCount();
-    while (this.drops.length < target) this.drops.push(this.makeDrop(true));
-    if (this.drops.length > target) this.drops.length = target;
-  }
-
-  makeDrop(scattered = false) {
-    const depth = Math.random();
-    return {
-      x: Math.random() * (this.width + 240) - 120,
-      y: scattered ? Math.random() * this.height : -80 - Math.random() * 240,
-      depth,
-      length: 7 + depth * 23 + Math.random() * 11,
-      speed: 420 + depth * 860 + Math.random() * 180,
-      opacity: .13 + depth * .41,
-      thickness: .45 + depth * 1.05,
-      impactY: this.height * (.72 + Math.random() * .3),
-      impacted: false,
-    };
-  }
-
-  recycle(drop) {
-    const fresh = this.makeDrop(false);
-    Object.assign(drop, fresh);
-  }
-
-  addRipple(x, y, force = 1) {
-    if (this.ripples.length > 38) this.ripples.shift();
-    this.ripples.push({ x, y, age: 0, life: .55 + Math.random() * .35, size: (8 + Math.random() * 11) * force });
-  }
-
-  drawDrop(drop) {
-    const slant = state.wind * .12 * (drop.length / 18);
-    const gradient = ctx.createLinearGradient(drop.x, drop.y - drop.length, drop.x + slant, drop.y);
-    gradient.addColorStop(0, "rgba(214, 232, 240, 0)");
-    gradient.addColorStop(1, `rgba(222, 238, 244, ${drop.opacity})`);
-    ctx.beginPath();
-    ctx.moveTo(drop.x, drop.y - drop.length);
-    ctx.lineTo(drop.x + slant, drop.y);
-    ctx.strokeStyle = gradient;
-    ctx.lineWidth = drop.thickness;
-    ctx.stroke();
-  }
-
-  drawRipple(ripple) {
-    const progress = ripple.age / ripple.life;
-    const radius = ripple.size * (1 + progress * 2.2);
-    ctx.beginPath();
-    ctx.ellipse(ripple.x, ripple.y, radius, radius * .24, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(211, 231, 239, ${.34 * (1 - progress)})`;
-    ctx.lineWidth = .7;
-    ctx.stroke();
-    if (progress < .34) {
-      ctx.beginPath();
-      ctx.moveTo(ripple.x - 3, ripple.y);
-      ctx.quadraticCurveTo(ripple.x, ripple.y - ripple.size * .65, ripple.x + 3, ripple.y);
-      ctx.strokeStyle = `rgba(225, 240, 246, ${.28 * (1 - progress * 2.8)})`;
-      ctx.stroke();
-    }
-  }
-
-  maybeFlash(time) {
-    if (!state.lightning || state.paused || reducedMotion.matches) return;
-    const interval = Math.max(4200, 12800 - state.intensity * 72);
-    if (time - this.lastLightning > interval && Math.random() < .012) {
-      this.lastLightning = time;
-      lightningLayer.classList.remove("is-flashing");
-      void lightningLayer.offsetWidth;
-      lightningLayer.classList.add("is-flashing");
-    }
-  }
-
-  monitorPerformance(delta, time) {
-    this.frameSamples.push(1000 / Math.max(delta, 1));
-    if (this.frameSamples.length > 50) this.frameSamples.shift();
-    if (time - this.lastFpsUpdate < 1000) return;
-    const fps = Math.round(this.frameSamples.reduce((sum, value) => sum + value, 0) / this.frameSamples.length);
-    fpsOutput.value = `${Math.min(60, fps)} FPS`;
-    if (fps < 46 && state.quality > .58) {
-      state.quality = Math.max(.58, state.quality - .1);
-      this.syncParticlePool();
-    } else if (fps > 57 && state.quality < 1) {
-      state.quality = Math.min(1, state.quality + .04);
-      this.syncParticlePool();
-    }
-    this.lastFpsUpdate = time;
-  }
-
-  frame(time) {
-    const delta = Math.min(33, time - this.lastTime);
-    this.lastTime = time;
-    ctx.clearRect(0, 0, this.width, this.height);
-    const seconds = delta / 1000;
-
-    for (const drop of this.drops) {
-      if (!state.paused) {
-        drop.y += drop.speed * seconds * (.64 + state.intensity / 150);
-        drop.x += state.wind * seconds * (1.5 + drop.depth * 1.8);
-      }
-      this.drawDrop(drop);
-      if (!state.paused && !drop.impacted && drop.y >= drop.impactY && Math.random() < .28) {
-        drop.impacted = true;
-        if (drop.x > this.width * .25 && drop.x < this.width * .92) this.addRipple(drop.x, drop.impactY, .7 + drop.depth * .55);
-      }
-      if (drop.y > this.height + 60 || drop.x < -180 || drop.x > this.width + 180) this.recycle(drop);
-    }
-
-    for (let i = this.ripples.length - 1; i >= 0; i -= 1) {
-      const ripple = this.ripples[i];
-      if (!state.paused) ripple.age += seconds;
-      this.drawRipple(ripple);
-      if (ripple.age >= ripple.life) this.ripples.splice(i, 1);
-    }
-
-    this.maybeFlash(time);
-    this.monitorPerformance(delta, time);
-    requestAnimationFrame((nextTime) => this.frame(nextTime));
-  }
+  renderActOne();
 }
 
-const audio = new RainAudio();
-const engine = new RainEngine();
+function enterActTwo({ instant = false } = {}) {
+  if (state.act === 2) return;
+  state.act = 2;
+  state.holding = false;
+  state.holdProgress = 0;
+  cancelAnimationFrame(state.holdFrame);
+  if (!instant) stage.classList.add("is-transitioning");
 
-function setPressed(button, pressed) {
-  button.setAttribute("aria-checked", String(pressed));
+  const switchScene = () => {
+    stage.dataset.act = "2";
+    actTwoScene.setAttribute("aria-hidden", "false");
+    umbrellaInteraction.tabIndex = 0;
+    protagonist.tabIndex = -1;
+    actNumber.textContent = "第二幕";
+    actTitle.textContent = "撑伞。";
+    actFolio.textContent = "ACT 02 / OPEN UMBRELLA";
+    nextActButton.hidden = true;
+    resetButton.hidden = true;
+    backButton.hidden = false;
+    updateProgress(0, "撑伞进度");
+    setStory("她站在门口，看着雨落下来。", "长按她手边的伞，不要松开");
+    window.history.replaceState(null, "", "#act-2");
+    window.setTimeout(() => {
+      stage.classList.remove("is-transitioning");
+      umbrellaInteraction.focus({ preventScroll: true });
+    }, instant ? 0 : 620);
+  };
+
+  window.setTimeout(switchScene, instant ? 0 : 300);
 }
 
-function updateControls() {
-  intensityRange.value = String(state.intensity);
-  windRange.value = String(state.wind);
-  intensityOutput.value = `${state.intensity}%`;
-  const direction = state.wind === 0 ? "无风" : state.wind < 0 ? `偏西 ${Math.abs(state.wind)}` : `偏东 ${state.wind}`;
-  windOutput.value = direction;
-  precipitationValue.innerHTML = `${(state.intensity * .145).toFixed(1)} <small>mm/h</small>`;
-  const windSpeed = (state.wind / 10).toFixed(1).replace("-", "−");
-  windValue.innerHTML = `${windSpeed} <small>m/s</small>`;
-  scene.style.setProperty("--intensity", state.intensity);
-  engine.syncParticlePool();
-  audio.updateVolume();
+function returnToActOne() {
+  cancelHold(true);
+  state.act = 1;
+  stage.classList.add("is-transitioning");
+  window.setTimeout(() => {
+    stage.dataset.act = "1";
+    actTwoScene.setAttribute("aria-hidden", "true");
+    umbrellaInteraction.tabIndex = -1;
+    protagonist.tabIndex = 0;
+    actNumber.textContent = "第一幕";
+    actTitle.textContent = "醒醒。";
+    actFolio.textContent = "ACT 01 / WAKE UP";
+    backButton.hidden = true;
+    nextActButton.hidden = !state.wakeComplete;
+    resetButton.hidden = !state.wakeComplete;
+    updateProgress(state.wake, "唤醒进度");
+    const line = lineForWake();
+    shownLine = line;
+    setStory(line.text, line.hint);
+    window.history.replaceState(null, "", window.location.pathname);
+    window.setTimeout(() => {
+      stage.classList.remove("is-transitioning");
+      protagonist.focus({ preventScroll: true });
+    }, 620);
+  }, 300);
 }
 
-function selectPreset(name) {
-  Object.assign(state, presets[name]);
-  presetButtons.forEach((button) => {
-    const active = button.dataset.preset === name;
-    button.classList.toggle("is-active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
-  updateControls();
+function completeUmbrella() {
+  state.holding = false;
+  state.holdProgress = 100;
+  state.umbrellaOpen = true;
+  cancelAnimationFrame(state.holdFrame);
+  umbrellaInteraction.classList.remove("is-holding");
+  umbrellaInteraction.classList.add("is-open");
+  stage.classList.add("umbrella-is-open");
+  updateProgress(100, "雨伞已撑开");
+  umbrellaInteraction.setAttribute("aria-label", "雨伞已经撑开");
+  setStory("咔哒——伞面在雨里撑开。", "她终于可以走进雨里");
+  resetButton.textContent = "再撑一次";
+  resetButton.hidden = false;
+  window.setTimeout(() => umbrellaInteraction.classList.add("is-stepping"), 900);
 }
 
-presetButtons.forEach((button) => button.addEventListener("click", () => selectPreset(button.dataset.preset)));
+function advanceHold(now) {
+  if (!state.holding || state.umbrellaOpen) return;
+  state.holdProgress = Math.min(100, ((now - state.holdStartedAt) / state.holdDuration) * 100);
+  umbrellaInteraction.style.setProperty("--hold-progress", `${state.holdProgress * 3.6}deg`);
+  updateProgress(state.holdProgress, "撑伞进度");
 
-intensityRange.addEventListener("input", () => {
-  state.intensity = Number(intensityRange.value);
-  presetButtons.forEach((button) => { button.classList.remove("is-active"); button.setAttribute("aria-pressed", "false"); });
-  updateControls();
+  if (state.holdProgress >= 100) {
+    completeUmbrella();
+    return;
+  }
+  state.holdFrame = requestAnimationFrame(advanceHold);
+}
+
+function startHold(event) {
+  if (state.act !== 2 || state.umbrellaOpen || state.holding) return;
+  if (event.type === "pointerdown" && event.button !== 0) return;
+  event.preventDefault();
+  state.holding = true;
+  state.holdStartedAt = performance.now() - (state.holdProgress / 100) * state.holdDuration;
+  umbrellaInteraction.classList.add("is-holding");
+  setStory("伞骨正在一点点张开。", "继续按住");
+  if (event.pointerId !== undefined) umbrellaInteraction.setPointerCapture?.(event.pointerId);
+  state.holdFrame = requestAnimationFrame(advanceHold);
+}
+
+function cancelHold(force = false) {
+  if ((!state.holding && !force) || state.umbrellaOpen) return;
+  state.holding = false;
+  cancelAnimationFrame(state.holdFrame);
+  umbrellaInteraction.classList.remove("is-holding");
+  if (!force && state.holdProgress < 100) setStory("还差一点。", "长按，不要松开");
+  const start = state.holdProgress;
+  const startedAt = performance.now();
+  const relax = (now) => {
+    if (state.holding || state.umbrellaOpen) return;
+    const amount = Math.min(1, (now - startedAt) / 320);
+    state.holdProgress = start * (1 - amount);
+    umbrellaInteraction.style.setProperty("--hold-progress", `${state.holdProgress * 3.6}deg`);
+    updateProgress(state.holdProgress, "撑伞进度");
+    if (amount < 1) requestAnimationFrame(relax);
+  };
+  requestAnimationFrame(relax);
+}
+
+function resetAct() {
+  if (state.act === 1) {
+    state.wake = 0;
+    state.wakeComplete = false;
+    state.lastActionAt = 0;
+    shownLine = actOneLines[0];
+    storyLine.querySelector("p").textContent = actOneLines[0].text;
+    interactionHint.textContent = actOneLines[0].hint;
+    protagonist.classList.remove("is-complete", "is-shaking");
+    nextActButton.hidden = true;
+    resetButton.hidden = true;
+    renderActOne();
+    protagonist.focus({ preventScroll: true });
+    return;
+  }
+
+  state.umbrellaOpen = false;
+  state.holdProgress = 0;
+  umbrellaInteraction.style.setProperty("--hold-progress", "0deg");
+  umbrellaInteraction.classList.remove("is-open", "is-stepping", "is-holding");
+  stage.classList.remove("umbrella-is-open");
+  umbrellaInteraction.setAttribute("aria-label", "长按撑开主角手边的雨伞");
+  resetButton.hidden = true;
+  updateProgress(0, "撑伞进度");
+  setStory("她站在门口，看着雨落下来。", "长按她手边的伞，不要松开");
+  umbrellaInteraction.focus({ preventScroll: true });
+}
+
+function decayWake(now) {
+  if (state.act === 1 && !state.wakeComplete && state.wake > 0 && now - state.lastActionAt > state.decayDelay) {
+    state.wake = Math.max(0, state.wake - .08);
+    renderActOne();
+  }
+  requestAnimationFrame(decayWake);
+}
+
+protagonist.addEventListener("click", shakeAwake);
+protagonist.addEventListener("animationend", (event) => {
+  if (event.animationName === "character-shiver") protagonist.classList.remove("is-shaking");
+});
+nextActButton.addEventListener("click", () => enterActTwo());
+backButton.addEventListener("click", returnToActOne);
+resetButton.addEventListener("click", resetAct);
+
+umbrellaInteraction.addEventListener("pointerdown", startHold);
+umbrellaInteraction.addEventListener("pointerup", () => cancelHold());
+umbrellaInteraction.addEventListener("pointercancel", () => cancelHold());
+umbrellaInteraction.addEventListener("lostpointercapture", () => cancelHold());
+umbrellaInteraction.addEventListener("contextmenu", (event) => event.preventDefault());
+umbrellaInteraction.addEventListener("keydown", (event) => {
+  if ((event.code === "Space" || event.code === "Enter") && !event.repeat) startHold(event);
+});
+umbrellaInteraction.addEventListener("keyup", (event) => {
+  if (event.code === "Space" || event.code === "Enter") cancelHold();
 });
 
-windRange.addEventListener("input", () => {
-  state.wind = Number(windRange.value);
-  presetButtons.forEach((button) => { button.classList.remove("is-active"); button.setAttribute("aria-pressed", "false"); });
-  updateControls();
+window.addEventListener("keydown", (event) => {
+  if (state.act === 1 && (event.code === "Space" || event.code === "Enter") && document.activeElement !== resetButton && document.activeElement !== nextActButton) {
+    event.preventDefault();
+    shakeAwake();
+  }
 });
 
-soundButton.addEventListener("click", async () => {
-  const enabled = soundButton.getAttribute("aria-checked") !== "true";
-  setPressed(soundButton, enabled);
-  await audio.setEnabled(enabled);
-});
-
-lightningButton.addEventListener("click", () => {
-  state.lightning = !state.lightning;
-  setPressed(lightningButton, state.lightning);
-});
-
-pauseButton.addEventListener("click", () => {
-  state.paused = !state.paused;
-  pauseButton.setAttribute("aria-pressed", String(state.paused));
-  pauseButton.innerHTML = state.paused ? '<span aria-hidden="true">▶</span> 继续下雨' : '<span aria-hidden="true">Ⅱ</span> 暂停雨幕';
-});
-
-collapseButton.addEventListener("click", () => {
-  const collapsed = controls.classList.toggle("is-collapsed");
-  collapseButton.textContent = collapsed ? "+" : "−";
-  collapseButton.setAttribute("aria-expanded", String(!collapsed));
-  collapseButton.setAttribute("aria-label", collapsed ? "展开控制面板" : "收起控制面板");
-});
-
-canvas.addEventListener("pointerdown", (event) => {
-  const rect = canvas.getBoundingClientRect();
-  const x = event.clientX - rect.left;
-  const y = Math.max(event.clientY - rect.top, engine.height * .68);
-  engine.addRipple(x, y, 1.4);
-  engine.addRipple(x + 7, y + 3, .75);
-});
-
-techButton.addEventListener("click", () => techDialog.showModal());
-techDialog.addEventListener("click", (event) => {
-  if (event.target === techDialog) techDialog.close();
-});
-
+window.addEventListener("blur", () => cancelHold());
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && audio.enabled) audio.context?.suspend();
-  if (!document.hidden && audio.enabled) audio.context?.resume();
+  if (document.hidden) cancelHold();
 });
 
-updateControls();
+renderActOne();
+if (window.location.hash === "#act-2") enterActTwo({ instant: true });
+requestAnimationFrame(decayWake);

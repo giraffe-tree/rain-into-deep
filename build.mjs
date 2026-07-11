@@ -13,6 +13,8 @@ await Promise.all([
   cp(resolve(root, "styles.css"), resolve(dist, "styles.css")),
   cp(resolve(root, "app.js"), resolve(dist, "app.js")),
   cp(resolve(root, "assets", "rain-campus.png"), resolve(dist, "assets", "rain-campus.png")),
+  cp(resolve(root, "assets", "act-one"), resolve(dist, "assets", "act-one"), { recursive: true }),
+  cp(resolve(root, "assets", "act-two"), resolve(dist, "assets", "act-two"), { recursive: true }),
   cp(resolve(root, "worker.js"), resolve(dist, "server", "index.js")),
 ]);
 
