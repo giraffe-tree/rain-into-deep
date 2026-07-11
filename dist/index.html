@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#14212a" />
+    <meta name="description" content="一个基于 Canvas 2D、Web Audio 与 CSS 合成的实时下雨效果技术验证。" />
+    <title>听雨 · Rain Lab</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="scene" id="scene" aria-label="雨中的校园庭院实时模拟">
+      <img class="scene__image" src="./assets/rain-campus.png" alt="雨中的校园庭院，树木、教学楼和湿润路面映着微光" />
+      <div class="scene__grade" aria-hidden="true"></div>
+      <div class="scene__mist" aria-hidden="true"></div>
+      <canvas id="rainCanvas" class="rain-canvas" aria-hidden="true"></canvas>
+      <div class="lightning" id="lightning" aria-hidden="true"></div>
+      <div class="grain" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="听雨技术验证首页">
+          <span class="brand__mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span><b>听雨</b><small>RAIN LAB / 01</small></span>
+        </a>
+        <div class="status" aria-label="渲染状态">
+          <span class="status__pulse" aria-hidden="true"></span>
+          <span>实时渲染</span>
+          <output id="fpsOutput">60 FPS</output>
+        </div>
+      </header>
+
+      <section class="hero" aria-labelledby="heroTitle">
+        <p class="eyebrow"><span>CANVAS FIELD STUDY</span><span>JUL · 2026</span></p>
+        <h1 id="heroTitle">让一场雨，<br />慢慢发生。</h1>
+        <p class="hero__copy">风穿过树梢，雨落在石阶。<br />戴上耳机，调一场属于你的雨。</p>
+        <p class="hint"><span aria-hidden="true">＋</span> 点击路面，观察涟漪</p>
+      </section>
+
+      <aside class="weather-card" aria-label="当前天气模拟参数">
+        <p>SIMULATED WEATHER</p>
+        <dl>
+          <div><dt>降水</dt><dd id="precipitationValue">8.4 <small>mm/h</small></dd></div>
+          <div><dt>风速</dt><dd id="windValue">−1.2 <small>m/s</small></dd></div>
+          <div><dt>气温</dt><dd>18° <small>C</small></dd></div>
+        </dl>
+      </aside>
+
+      <aside class="controls" aria-labelledby="controlsTitle">
+        <div class="controls__head">
+          <div>
+            <p class="panel-index">RAIN CONTROL / 01</p>
+            <h2 id="controlsTitle">调一场雨</h2>
+          </div>
+          <button class="icon-button" id="collapseButton" type="button" aria-expanded="true" aria-controls="controlsBody" aria-label="收起控制面板">−</button>
+        </div>
+
+        <div class="controls__body" id="controlsBody">
+          <div class="preset-group" role="group" aria-label="雨势预设">
+            <button type="button" data-preset="drizzle">细雨</button>
+            <button type="button" data-preset="steady" class="is-active" aria-pressed="true">中雨</button>
+            <button type="button" data-preset="storm">骤雨</button>
+          </div>
+
+          <label class="range-control" for="intensityRange">
+            <span>雨量 <output id="intensityOutput">58%</output></span>
+            <input id="intensityRange" type="range" min="8" max="100" value="58" />
+          </label>
+
+          <label class="range-control" for="windRange">
+            <span>风向 <output id="windOutput">偏西 12</output></span>
+            <input id="windRange" type="range" min="-50" max="50" value="-12" />
+          </label>
+
+          <div class="switch-row">
+            <button class="switch" id="soundButton" type="button" role="switch" aria-checked="false">
+              <span class="switch__track"><i></i></span><span>环境雨声</span>
+            </button>
+            <button class="switch" id="lightningButton" type="button" role="switch" aria-checked="true">
+              <span class="switch__track"><i></i></span><span>远处闪电</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="controls__foot">
+          <button class="pause-button" id="pauseButton" type="button" aria-pressed="false"><span aria-hidden="true">Ⅱ</span> 暂停雨幕</button>
+          <button class="text-button" id="techButton" type="button" aria-haspopup="dialog">技术说明 ↗</button>
+        </div>
+      </aside>
+
+      <p class="credit">VISUAL PROTOTYPE · CANVAS 2D + WEB AUDIO</p>
+    </main>
+
+    <dialog class="tech-dialog" id="techDialog" aria-labelledby="techTitle">
+      <form method="dialog" class="tech-dialog__inner">
+        <div class="tech-dialog__head">
+          <p>TECHNICAL NOTE / 01</p>
+          <button class="icon-button" value="close" aria-label="关闭技术说明">×</button>
+        </div>
+        <h2 id="techTitle">雨幕是如何发生的</h2>
+        <p class="tech-intro">场景由一张静态底图与四种实时效果合成。每个雨滴只是一条随深度改变长度、速度和透明度的线。</p>
+        <ol class="tech-list">
+          <li><span>01</span><div><b>分层合成</b><p>底图、色彩层、雾层、Canvas 粒子与胶片颗粒按深度叠加。</p></div></li>
+          <li><span>02</span><div><b>粒子运动</b><p>雨量决定粒子池大小，风向改变水平速度；粒子离屏后原地复用。</p></div></li>
+          <li><span>03</span><div><b>地面积水</b><p>雨滴进入画面下部时概率触发椭圆涟漪，并在寿命结束后回收。</p></div></li>
+          <li><span>04</span><div><b>声音合成</b><p>浏览器实时生成噪声，经滤波与增益处理形成连续环境雨声。</p></div></li>
+        </ol>
+        <div class="tech-metrics"><span>0 外部运行库</span><span>≤ 2× DPR</span><span>自适应粒子数</span></div>
+        <p class="tech-link">完整验证报告见 <code>docs/rain-simulation-technical-validation.md</code></p>
+      </form>
+    </dialog>
+
+    <noscript>此技术验证需要启用 JavaScript 才能渲染动态雨幕。</noscript>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
