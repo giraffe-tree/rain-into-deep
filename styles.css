@@ -361,7 +361,7 @@ button { color: inherit; font: inherit; }
   inset: 0;
   pointer-events: none;
   opacity: var(--sleep-fade, 0);
-  background: linear-gradient(rgba(6,13,23,.2),rgba(4,9,17,.4)), url("./assets/act-six/dawn-bedroom.png") center/cover no-repeat;
+  background: linear-gradient(rgba(6,13,23,.2),rgba(4,9,17,.4)), url("./assets/act-six/dawn-bedroom.jpg") center/cover no-repeat;
   filter: brightness(.62) saturate(.72) hue-rotate(5deg);
   transition: opacity 180ms linear;
 }
