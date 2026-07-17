@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>04 · 把简历投进邮箱</title>
+    <link rel="stylesheet" href="./shared.css" />
+  </head>
+  <body data-prototype="4">
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html"><span class="brand-mark">OD</span><span>One Day Lab</span></a>
+        <p class="top-title">Interaction prototype · intentional drop</p>
+        <div class="top-progress"><i data-progress></i><i data-progress></i><i data-progress></i><i data-progress></i><i data-progress></i></div>
+      </header>
+      <main class="research-layout">
+        <aside class="side-panel">
+          <p class="eyebrow">Study 04 / Drop</p>
+          <h1>松开鼠标<br />投出这份简历</h1>
+          <p class="side-copy">玩家必须把简历明确拖到投递口再松手。目标高亮、吞入动画和邮旗抬起共同确认“这次决定已经发生”。</p>
+          <nav class="steps" aria-label="交互原型导航">
+            <a class="step-link" data-prototype-link="1" href="./01-wake-up.html"><small>01</small><span>连续点击摇醒</span></a>
+            <a class="step-link" data-prototype-link="2" href="./02-wipe-glass.html"><small>02</small><span>左右擦玻璃</span></a>
+            <a class="step-link" data-prototype-link="3" href="./03-puzzle.html"><small>03</small><span>三个碎片拼图</span></a>
+            <a class="step-link" data-prototype-link="4" href="./04-mailbox.html"><small>04</small><span>投递简历</span></a>
+            <a class="step-link" data-prototype-link="5" href="./05-time-lapse.html"><small>05</small><span>转动时钟</span></a>
+          </nav>
+          <p class="side-meta">Input: drag & release<br />Drop zone: mailbox slot</p>
+        </aside>
+        <section class="demo-panel" aria-label="把简历投进邮箱交互原型">
+          <div class="demo-toolbar"><p>Street corner / 08:25</p><button class="reset-button" id="resetMail" type="button">取回简历</button></div>
+          <div class="mail-scene" id="mailScene">
+            <div class="resume-card" id="resumeCard" role="button" tabindex="0" aria-label="拖动简历到邮箱投递口"><h3>个人简历</h3><i></i><i></i><i></i></div>
+            <div class="mailbox" aria-hidden="true"><div class="mailbox-body"><div class="mailbox-door"></div></div><div class="mail-slot" id="mailSlot"></div><div class="mailbox-flag"></div><div class="mailbox-post"></div></div>
+            <div class="sent-stamp">已 投 递</div>
+            <div class="status-pill" id="mailStatus">简历还在手中</div>
+            <div class="instruction-card"><b>拖住简历，投入窄缝</b><span>投递口亮起时松开鼠标；否则简历会回到原位。</span></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="./shared.js" defer></script>
+    <script src="./04-mailbox.js" defer></script>
+  </body>
+</html>

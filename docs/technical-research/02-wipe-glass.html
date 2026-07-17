@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>02 · 左右滑动擦玻璃</title>
+    <link rel="stylesheet" href="./shared.css" />
+  </head>
+  <body data-prototype="2">
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html"><span class="brand-mark">OD</span><span>One Day Lab</span></a>
+        <p class="top-title">Interaction prototype · horizontal scrub</p>
+        <div class="top-progress"><i data-progress></i><i data-progress></i><i data-progress></i><i data-progress></i><i data-progress></i></div>
+      </header>
+      <main class="research-layout">
+        <aside class="side-panel">
+          <p class="eyebrow">Study 02 / Scrub</p>
+          <h1>把雾气<br />一条条擦开</h1>
+          <p class="side-copy">玻璃不是滑杆。按住鼠标左右往复，擦痕跟随真实路径；只有覆盖足够面积，远景才算完整出现。</p>
+          <nav class="steps" aria-label="交互原型导航">
+            <a class="step-link" data-prototype-link="1" href="./01-wake-up.html"><small>01</small><span>连续点击摇醒</span></a>
+            <a class="step-link" data-prototype-link="2" href="./02-wipe-glass.html"><small>02</small><span>左右擦玻璃</span></a>
+            <a class="step-link" data-prototype-link="3" href="./03-puzzle.html"><small>03</small><span>三个碎片拼图</span></a>
+            <a class="step-link" data-prototype-link="4" href="./04-mailbox.html"><small>04</small><span>投递简历</span></a>
+            <a class="step-link" data-prototype-link="5" href="./05-time-lapse.html"><small>05</small><span>转动时钟</span></a>
+          </nav>
+          <p class="side-meta">Input: mouse drag<br />Constraint: horizontal intent</p>
+        </aside>
+        <section class="demo-panel" aria-label="擦玻璃交互原型">
+          <div class="demo-toolbar"><p>Bus window / rainy field</p><button class="reset-button" id="resetGlass" type="button">重新起雾</button></div>
+          <div class="glass-scene">
+            <div class="glass-view" id="glassView">
+              <div class="city-shape" aria-hidden="true"></div>
+              <canvas id="fogCanvas" aria-label="按住鼠标左右拖动擦除玻璃雾气"></canvas>
+              <div class="wipe-guide"><span>←</span><i></i><span>左右擦拭</span><i></i><span>→</span></div>
+            </div>
+            <div class="status-pill" id="glassStatus">清晰度 0%</div>
+            <div class="instruction-card"><b>按住鼠标，左右擦拭</b><span>横向移动才会留下有效擦痕；尝试覆盖整块玻璃。</span></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="./shared.js" defer></script>
+    <script src="./02-wipe-glass.js" defer></script>
+  </body>
+</html>

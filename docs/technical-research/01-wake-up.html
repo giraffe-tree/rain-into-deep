@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>01 · 连续点击摇醒</title>
+    <link rel="stylesheet" href="./shared.css" />
+  </head>
+  <body data-prototype="1">
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html"><span class="brand-mark">OD</span><span>One Day Lab</span></a>
+        <p class="top-title">Interaction prototype · click rhythm</p>
+        <div class="top-progress"><i data-progress></i><i data-progress></i><i data-progress></i><i data-progress></i><i data-progress></i></div>
+      </header>
+      <main class="research-layout">
+        <aside class="side-panel">
+          <p class="eyebrow">Study 01 / Click</p>
+          <h1>用节奏<br />把人叫醒</h1>
+          <p class="side-copy">点击不是一次确认，而是一段持续动作。进度会缓慢回落，迫使玩家保持节奏；人物姿态则随清醒度逐渐抬起。</p>
+          <nav class="steps" aria-label="交互原型导航">
+            <a class="step-link" data-prototype-link="1" href="./01-wake-up.html"><small>01</small><span>连续点击摇醒</span></a>
+            <a class="step-link" data-prototype-link="2" href="./02-wipe-glass.html"><small>02</small><span>左右擦玻璃</span></a>
+            <a class="step-link" data-prototype-link="3" href="./03-puzzle.html"><small>03</small><span>三个碎片拼图</span></a>
+            <a class="step-link" data-prototype-link="4" href="./04-mailbox.html"><small>04</small><span>投递简历</span></a>
+            <a class="step-link" data-prototype-link="5" href="./05-time-lapse.html"><small>05</small><span>转动时钟</span></a>
+          </nav>
+          <p class="side-meta">Input: mouse click / space<br />Target duration: 2—4 seconds</p>
+        </aside>
+        <section class="demo-panel" aria-label="连续点击摇醒交互原型">
+          <div class="demo-toolbar"><p>Bedroom / 07:10</p><button class="reset-button" id="resetWake" type="button">重新开始</button></div>
+          <div class="wake-scene" id="wakeScene">
+            <div class="morning-window" aria-hidden="true"></div>
+            <div class="bed"><div class="pillow" aria-hidden="true"></div><div class="blanket" aria-hidden="true"></div><div class="sleeper" id="sleeper" role="button" tabindex="0" aria-label="连续点击或按空格摇醒人物"><div class="hair" aria-hidden="true"></div><div class="head" aria-hidden="true"></div><div class="face" aria-hidden="true"></div><div class="torso" aria-hidden="true"></div></div></div>
+            <div class="wake-meter" aria-label="清醒进度"><div class="wake-meter-label"><span>还在做梦</span><span id="wakePercent">0%</span><span>完全清醒</span></div><div class="meter-track"><div class="meter-fill"></div></div></div>
+            <div class="status-pill" id="wakeStatus">等待第一次呼唤</div>
+            <div class="instruction-card"><b>连续点击人物</b><span>停顿太久，睡意会回来。也可以连续按空格键。</span></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="./shared.js" defer></script>
+    <script src="./01-wake-up.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#273b3b" />
+    <title>One Day · 游戏交互组件库</title>
+    <link rel="stylesheet" href="./showcase.css" />
+  </head>
+  <body>
+    <header class="library-header">
+      <a href="../index.html" class="back-link">← Technical Research</a>
+      <div><p>One Day / Component Library</p><h1>游戏交互物件</h1></div>
+      <p class="scope">DESKTOP · WEB COMPONENTS · ZERO DEPENDENCIES</p>
+    </header>
+
+    <main class="library-layout">
+      <nav class="component-nav" aria-label="组件列表">
+        <button class="nav-item is-active" data-target="wake" type="button"><small>01</small><span>连续点击机制</span><i>one-day-wake-up</i></button>
+        <button class="nav-item" data-target="glass" type="button"><small>02</small><span>可擦玻璃</span><i>one-day-wipe-glass</i></button>
+        <button class="nav-item" data-target="puzzle" type="button"><small>03</small><span>三片拼图</span><i>one-day-memory-puzzle</i></button>
+        <button class="nav-item" data-target="mail" type="button"><small>04</small><span>邮箱与简历</span><i>one-day-resume-mailbox</i></button>
+        <button class="nav-item" data-target="time" type="button"><small>05</small><span>时间时钟</span><i>one-day-time-lapse</i></button>
+      </nav>
+
+      <section class="preview-column">
+        <div class="preview-heading">
+          <div><p class="kicker" id="previewKicker">01 / CLICK RHYTHM</p><h2 id="previewTitle">连续点击机制</h2></div>
+          <div class="preview-controls"><button id="toggleDisabled" type="button">禁用组件</button><button id="resetCurrent" type="button">重置</button></div>
+        </div>
+
+        <div class="component-frame">
+          <article class="component-demo is-active" data-demo="wake">
+            <one-day-wake-up>
+              <div slot="target" class="demo-target" aria-hidden="true"><span></span><b>WAKE</b></div>
+            </one-day-wake-up>
+          </article>
+
+          <article class="component-demo" data-demo="glass" hidden>
+            <one-day-wipe-glass>
+              <div slot="behind" class="glass-test-card" aria-hidden="true"><span>A</span><i></i><span>B</span><i></i><span>C</span></div>
+            </one-day-wipe-glass>
+          </article>
+
+          <article class="component-demo" data-demo="puzzle" hidden>
+            <one-day-memory-puzzle image-src="../assets/components/puzzle-memory.png"></one-day-memory-puzzle>
+          </article>
+
+          <article class="component-demo" data-demo="mail" hidden>
+            <one-day-resume-mailbox mailbox-src="../assets/components/mailbox.png"></one-day-resume-mailbox>
+          </article>
+
+          <article class="component-demo" data-demo="time" hidden>
+            <one-day-time-lapse></one-day-time-lapse>
+          </article>
+        </div>
+
+        <footer class="event-console" aria-live="polite">
+          <div><span class="console-dot"></span><b>EVENT STREAM</b></div>
+          <code id="eventOutput">等待操作…</code>
+        </footer>
+      </section>
+
+      <aside class="library-notes">
+        <p class="kicker">Integration notes</p>
+        <h2>组件只负责交互，不拥有关卡场景。</h2>
+        <p>透明底、Shadow DOM、统一事件协议。背景、人物和剧情状态都由正式游戏壳层注入。</p>
+        <dl>
+          <div><dt>推荐容器</dt><dd>960 × 520 px</dd></div>
+          <div><dt>最小宽度</dt><dd>720 px</dd></div>
+          <div><dt>公共方法</dt><dd><code>reset()</code></dd></div>
+          <div><dt>完成事件</dt><dd><code>one-day:complete</code></dd></div>
+        </dl>
+        <a id="docsLink" class="docs-link" href="./wake-up/README.md">查看当前组件文档 →</a>
+      </aside>
+    </main>
+
+    <script type="module" src="./showcase.js"></script>
+  </body>
+</html>

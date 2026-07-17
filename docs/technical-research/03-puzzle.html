@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>03 · 三个碎片拼图</title>
+    <link rel="stylesheet" href="./shared.css" />
+  </head>
+  <body data-prototype="3">
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html"><span class="brand-mark">OD</span><span>One Day Lab</span></a>
+        <p class="top-title">Interaction prototype · drag & snap</p>
+        <div class="top-progress"><i data-progress></i><i data-progress></i><i data-progress></i><i data-progress></i><i data-progress></i></div>
+      </header>
+      <main class="research-layout">
+        <aside class="side-panel">
+          <p class="eyebrow">Study 03 / Puzzle</p>
+          <h1>三次拖拽<br />恢复一张记忆</h1>
+          <p class="side-copy">碎片数量刻意限制为三块。每块接近正确位置时会吸附，降低解谜难度，让重点停留在“亲手拼回”的情绪上。</p>
+          <nav class="steps" aria-label="交互原型导航">
+            <a class="step-link" data-prototype-link="1" href="./01-wake-up.html"><small>01</small><span>连续点击摇醒</span></a>
+            <a class="step-link" data-prototype-link="2" href="./02-wipe-glass.html"><small>02</small><span>左右擦玻璃</span></a>
+            <a class="step-link" data-prototype-link="3" href="./03-puzzle.html"><small>03</small><span>三个碎片拼图</span></a>
+            <a class="step-link" data-prototype-link="4" href="./04-mailbox.html"><small>04</small><span>投递简历</span></a>
+            <a class="step-link" data-prototype-link="5" href="./05-time-lapse.html"><small>05</small><span>转动时钟</span></a>
+          </nav>
+          <p class="side-meta">Input: mouse drag<br />Snap radius: 70 px</p>
+        </aside>
+        <section class="demo-panel" aria-label="三个碎片拼图交互原型">
+          <div class="demo-toolbar"><p>Memory fragment / field photo</p><button class="reset-button" id="resetPuzzle" type="button">打散碎片</button></div>
+          <div class="puzzle-scene" id="puzzleScene">
+            <div class="puzzle-board" id="puzzleBoard">
+              <div class="solution-outline" id="solutionOutline" aria-hidden="true"></div>
+              <div class="puzzle-piece" data-piece="0" role="button" tabindex="0" aria-label="左侧碎片"></div>
+              <div class="puzzle-piece" data-piece="1" role="button" tabindex="0" aria-label="中间碎片"></div>
+              <div class="puzzle-piece" data-piece="2" role="button" tabindex="0" aria-label="右侧碎片"></div>
+              <div class="puzzle-counter" id="puzzleCounter">0 / 3 已归位</div>
+            </div>
+            <div class="status-pill" id="puzzleStatus">拖动任意碎片开始</div>
+            <div class="instruction-card"><b>拖到虚线框里</b><span>靠近对应位置就会自动吸附。碎片本身不需要旋转。</span></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="./shared.js" defer></script>
+    <script src="./03-puzzle.js" defer></script>
+  </body>
+</html>

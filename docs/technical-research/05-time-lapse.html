@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>05 · 转动时钟模拟时间流逝</title>
+    <link rel="stylesheet" href="./shared.css" />
+  </head>
+  <body data-prototype="5">
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="./index.html"><span class="brand-mark">OD</span><span>One Day Lab</span></a>
+        <p class="top-title">Interaction prototype · circular scrub</p>
+        <div class="top-progress"><i data-progress></i><i data-progress></i><i data-progress></i><i data-progress></i><i data-progress></i></div>
+      </header>
+      <main class="research-layout">
+        <aside class="side-panel">
+          <p class="eyebrow">Study 05 / Rotate</p>
+          <h1>两圈指针<br />压缩一整天</h1>
+          <p class="side-copy">鼠标绕表盘顺时针转动。每一圈推进十二小时，天空、光源、办公楼灯光与时间读数同步变化。</p>
+          <nav class="steps" aria-label="交互原型导航">
+            <a class="step-link" data-prototype-link="1" href="./01-wake-up.html"><small>01</small><span>连续点击摇醒</span></a>
+            <a class="step-link" data-prototype-link="2" href="./02-wipe-glass.html"><small>02</small><span>左右擦玻璃</span></a>
+            <a class="step-link" data-prototype-link="3" href="./03-puzzle.html"><small>03</small><span>三个碎片拼图</span></a>
+            <a class="step-link" data-prototype-link="4" href="./04-mailbox.html"><small>04</small><span>投递简历</span></a>
+            <a class="step-link" data-prototype-link="5" href="./05-time-lapse.html"><small>05</small><span>转动时钟</span></a>
+          </nav>
+          <p class="side-meta">Input: circular mouse drag<br />Two turns: 24 hours</p>
+        </aside>
+        <section class="demo-panel" aria-label="转动时钟模拟时间流逝交互原型">
+          <div class="demo-toolbar"><p>Time compression / one day</p><button class="reset-button" id="resetTime" type="button">回到清晨</button></div>
+          <div class="time-scene" id="timeScene">
+            <div class="sky"></div><div class="sun-moon" aria-hidden="true"></div><div class="horizon" aria-hidden="true"></div><div class="office" aria-hidden="true"></div>
+            <div class="clock-wrap">
+              <div class="clock" id="clock" role="slider" tabindex="0" aria-label="顺时针拖动时钟指针" aria-valuemin="0" aria-valuemax="24" aria-valuenow="6">
+                <span class="clock-number" style="--angle:0deg">12</span><span class="clock-number" style="--angle:90deg">3</span><span class="clock-number" style="--angle:180deg">6</span><span class="clock-number" style="--angle:270deg">9</span>
+                <div class="clock-hand"></div><div class="clock-pin"></div>
+                <div class="time-readout"><strong id="timeText">06:00</strong><span id="timePhase">清晨</span></div>
+                <div class="turn-count" aria-label="已完成圈数"><i></i><i></i></div>
+              </div>
+            </div>
+            <div class="status-pill" id="timeStatus">按住表盘，顺时针转动</div>
+            <div class="instruction-card"><b>绕着表盘转两圈</b><span>一圈十二小时；逆时针可以把时间拨回去。</span></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="./shared.js" defer></script>
+    <script src="./05-time-lapse.js" defer></script>
+  </body>
+</html>
